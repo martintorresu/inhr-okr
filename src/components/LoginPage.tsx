@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Target } from "lucide-react";
 import { activeTenant, activeTenantId } from "@/data/tenant";
 import inhrLogo from "@/assets/inhr-logo-inovahr.png";
@@ -12,23 +12,35 @@ interface LoginPageProps {
 // Tenants that keep the visual demo login (no real auth).
 const DEMO_TENANTS = new Set<string>(["quimetal"]);
 
+// True when the page was opened from a password-recovery email link.
+const openedFromRecoveryLink =
+  typeof window !== "undefined" && window.location.hash.includes("type=recovery");
+
+type Mode = "signin" | "signup" | "forgot" | "reset";
+
 const LoginPage = ({ onLogin }: LoginPageProps) => {
   const isDemoTenant = DEMO_TENANTS.has(activeTenantId);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<Mode>(openedFromRecoveryLink ? "reset" : "signin");
+  const recoveringRef = useRef(openedFromRecoveryLink);
   const [loading, setLoading] = useState(false);
 
   // If user already has a session, skip login (only for real-auth tenants).
   useEffect(() => {
     if (isDemoTenant) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) onLogin();
+      if (data.session && !recoveringRef.current) onLogin();
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) onLogin();
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveringRef.current = true;
+        setMode("reset");
+        return;
+      }
+      if (session && !recoveringRef.current) onLogin();
     });
     return () => sub.subscription.unsubscribe();
   }, [isDemoTenant, onLogin]);
@@ -41,7 +53,21 @@ const LoginPage = ({ onLogin }: LoginPageProps) => {
     }
     setLoading(true);
     try {
-      if (mode === "signup") {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/`,
+        });
+        if (error) throw error;
+        toast.success("Correo enviado", { description: "Revisa tu correo y abre el enlace para crear una nueva contraseña." });
+        setMode("signin");
+      } else if (mode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        toast.success("Contraseña actualizada");
+        recoveringRef.current = false;
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        onLogin();
+      } else if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -152,6 +178,7 @@ const LoginPage = ({ onLogin }: LoginPageProps) => {
               />
             </div>
           )}
+          {mode !== "reset" && (
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground" htmlFor="email">Correo electrónico</label>
             <input
@@ -164,8 +191,10 @@ const LoginPage = ({ onLogin }: LoginPageProps) => {
               className="w-full px-3 py-2 rounded-lg border border-border bg-card text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
           </div>
+          )}
+          {mode !== "forgot" && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground" htmlFor="password">Contraseña</label>
+            <label className="text-sm font-medium text-foreground" htmlFor="password">{mode === "reset" ? "Nueva contraseña" : "Contraseña"}</label>
             <input
               id="password"
               type="password"
@@ -177,16 +206,28 @@ const LoginPage = ({ onLogin }: LoginPageProps) => {
               className="w-full px-3 py-2 rounded-lg border border-border bg-card text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
           </div>
+          )}
+          {!isDemoTenant && mode === "signin" && (
+            <div className="text-right -mt-2">
+              <button
+                type="button"
+                onClick={() => setMode("forgot")}
+                className="text-xs text-primary font-medium hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+          )}
           <button
             type="submit"
             disabled={loading}
             className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
           >
-            {loading ? "Procesando..." : isDemoTenant ? "Iniciar Sesión" : mode === "signup" ? "Crear cuenta" : "Iniciar Sesión"}
+            {loading ? "Procesando..." : isDemoTenant ? "Iniciar Sesión" : mode === "signup" ? "Crear cuenta" : mode === "forgot" ? "Enviar enlace" : mode === "reset" ? "Guardar contraseña" : "Iniciar Sesión"}
           </button>
         </form>
 
-        {!isDemoTenant ? (
+        {!isDemoTenant && mode === "reset" ? null : !isDemoTenant ? (
           <p className="text-xs text-center text-muted-foreground">
             {mode === "signin" ? "¿No tienes cuenta?" : "¿Ya tienes cuenta?"}{" "}
             <button
