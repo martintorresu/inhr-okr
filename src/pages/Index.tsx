@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import AppSidebar from "@/components/AppSidebar";
 import { supabase } from "@/integrations/supabase/client";
-import { activeTenantId } from "@/data/tenant";
+import { activeTenant, activeTenantId } from "@/data/tenant";
+import { Menu } from "lucide-react";
 import inhrLogo from "@/assets/inhr-logo-inovahr.png";
 import DashboardPage from "@/components/DashboardPage";
 import OKRsPage from "@/components/OKRsPage";
@@ -45,6 +46,7 @@ const DEMO_TENANTS = new Set<string>(["quimetal"]);
 const Index = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentPage, setCurrentPage] = useState("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [objectives, setObjectives] = useState<Objective[]>(defaultObjectives);
   const [loadedObjectives, setLoadedObjectives] = useState(false);
   const [initiatives, setInitiatives] = useState<InitiativeWithContext[]>([]);
@@ -371,8 +373,30 @@ const Index = () => {
     : 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background relative">
+    <div className="flex h-dvh overflow-hidden bg-background relative">
+      {/* Mobile top bar with menu button */}
+      <header className="md:hidden fixed top-0 inset-x-0 z-20 h-12 pt-[env(safe-area-inset-top)] box-content flex items-center gap-2 px-2 bg-background/90 backdrop-blur border-b border-border">
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Abrir menú"
+          className="w-11 h-11 flex items-center justify-center rounded-lg text-foreground hover:bg-muted transition-colors"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <span className="text-sm font-semibold text-foreground truncate pr-24">{activeTenant.company_name}</span>
+      </header>
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={() => setMobileMenuOpen(false)}
+          className="md:hidden fixed inset-0 z-40 bg-black/40"
+        />
+      )}
       <AppSidebar
+        mobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
         currentPage={currentPage}
         onNavigate={setCurrentPage}
         onLoadDemo={handleLoadDemo}
@@ -385,7 +409,7 @@ const Index = () => {
         href="https://www.inovahr.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed top-2 right-3 sm:top-3 sm:right-4 z-30 flex items-center justify-center px-2 py-1 rounded-lg bg-white/70 backdrop-blur-sm border border-white/40 shadow-sm hover:bg-white/90 transition-colors"
+        className="fixed top-[calc(env(safe-area-inset-top)+0.5rem)] right-3 sm:top-3 sm:right-4 z-30 flex items-center justify-center px-2 py-1 rounded-lg bg-white/70 backdrop-blur-sm border border-white/40 shadow-sm hover:bg-white/90 transition-colors"
       >
         <img
           src={inhrLogo}
@@ -393,7 +417,7 @@ const Index = () => {
           className="w-auto object-contain h-6 sm:h-8 md:h-10"
         />
       </a>
-      <main className="flex-1 h-screen overflow-y-auto p-8 pt-16 md:pt-20">
+      <main className="flex-1 min-w-0 h-dvh overflow-y-auto overflow-x-hidden p-4 pt-[calc(env(safe-area-inset-top)+4rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] md:p-8 md:pt-20">
         {renderPage()}
       </main>
     </div>

@@ -31,6 +31,9 @@ interface AppSidebarProps {
   onLogout: () => void;
   alertsCount?: number;
   showAlerts?: boolean;
+  /** Mobile only: whether the slide-in menu is open. */
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 const navItems = [
@@ -42,7 +45,7 @@ const navItems = [
   { id: "alerts", label: "Alertas", icon: AlertTriangle },
 ];
 
-const AppSidebar = ({ currentPage, onNavigate, onLoadDemo, onResetDemo, onLogout, alertsCount = 0, showAlerts = true }: AppSidebarProps) => {
+const AppSidebar = ({ currentPage, onNavigate, onLoadDemo, onResetDemo, onLogout, alertsCount = 0, showAlerts = true, mobileOpen = false, onMobileClose }: AppSidebarProps) => {
   const visibleNavItems = navItems.filter((item) => item.id !== "alerts" || showAlerts);
   const [authUser, setAuthUser] = useState<{ name: string; roleLabel: string } | null>(null);
 
@@ -81,7 +84,10 @@ const AppSidebar = ({ currentPage, onNavigate, onLoadDemo, onResetDemo, onLogout
   return (
     <aside
       className={cn(
-        "w-64 h-screen sticky top-0 flex flex-col relative overflow-hidden",
+        "w-64 max-w-[85vw] h-dvh flex flex-col overflow-hidden shrink-0",
+        "fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out pb-[env(safe-area-inset-bottom)]",
+        "md:sticky md:top-0 md:z-auto md:translate-x-0 md:transition-none",
+        mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full",
         isInhr ? "text-white" : "bg-sidebar"
       )}
       style={isInhr ? inhrSidebarStyle : undefined}
@@ -160,7 +166,7 @@ const AppSidebar = ({ currentPage, onNavigate, onLoadDemo, onResetDemo, onLogout
           return (
             <button
               key={item.id}
-              onClick={() => onNavigate(item.id)}
+              onClick={() => { onNavigate(item.id); onMobileClose?.(); }}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
                 isInhr

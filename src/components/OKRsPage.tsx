@@ -78,7 +78,7 @@ const OKRsPage = ({ objectives, setObjectives, team, checkIns = [], isAdmin: isA
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-2xl font-bold text-foreground">OKRs</h2>
           <p className="text-muted-foreground text-sm mt-1">Q2 2026 · Objetivos y Key Results</p>
@@ -89,10 +89,10 @@ const OKRsPage = ({ objectives, setObjectives, team, checkIns = [], isAdmin: isA
       <div className="space-y-4">
         {allObjectives.map((obj) => (
           <Card key={obj.id} className="glass-card overflow-hidden">
-            <div className="w-full p-5 flex items-center gap-4 hover:bg-muted/30 transition-colors">
+            <div className="w-full p-4 sm:p-5 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 hover:bg-muted/30 transition-colors">
               <button
                 onClick={() => toggle(obj.id)}
-                className="flex items-center gap-4 flex-1 min-w-0 text-left"
+                className="flex items-start sm:items-center gap-3 sm:gap-4 basis-full sm:basis-0 flex-1 min-w-0 text-left"
                 aria-label={expanded[obj.id] ? "Contraer" : "Expandir"}
               >
                 {expanded[obj.id] ? (
@@ -102,19 +102,19 @@ const OKRsPage = ({ objectives, setObjectives, team, checkIns = [], isAdmin: isA
                 )}
                 <Target className="w-5 h-5 text-primary shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-sm font-semibold text-foreground truncate">{obj.title}</h3>
+                  <div className="flex items-start sm:items-center gap-x-3 gap-y-1 flex-wrap sm:flex-nowrap">
+                    <h3 className="text-sm font-semibold text-foreground break-words min-w-0 sm:truncate">{obj.title}</h3>
                     <StatusBadge status={obj.status} />
                   </div>
-                  <div className="flex items-center gap-4 mt-1">
+                  <div className="flex items-center gap-x-3 gap-y-0.5 mt-1 flex-wrap">
                     <span className="text-xs text-muted-foreground">{obj.area}</span>
                     <span className="text-xs text-muted-foreground">•</span>
                     <span className="text-xs text-muted-foreground">{obj.owner}</span>
                   </div>
                 </div>
               </button>
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="w-24">
+              <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
+                <div className="flex-1 sm:flex-none sm:w-24">
                   <Progress value={obj.progress} className="h-2" />
                 </div>
                 <span className="text-sm font-bold text-foreground w-10 text-right">{obj.progress}%</span>
@@ -157,9 +157,9 @@ const OKRsPage = ({ objectives, setObjectives, team, checkIns = [], isAdmin: isA
                 <div className="space-y-3">
                   {obj.keyResults.map((kr) => (
                     <div key={kr.id} className="p-4 rounded-lg bg-muted/30 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium text-foreground">{kr.title}</h4>
-                        <span className="text-xs font-semibold text-muted-foreground">
+                      <div className="flex items-start justify-between gap-3">
+                        <h4 className="text-sm font-medium text-foreground min-w-0 break-words">{kr.title}</h4>
+                        <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0">
                           {kr.current} / {kr.target} {kr.unit}
                         </span>
                       </div>

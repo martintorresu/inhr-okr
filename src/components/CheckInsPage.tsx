@@ -215,7 +215,7 @@ const CheckInsPage = ({
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as "exec" | "por-kr" | "individual" | "admin")}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto overflow-y-hidden">
           <TabsTrigger value="exec">Dashboard Ejecutivo</TabsTrigger>
           <TabsTrigger value="por-kr">Por KR</TabsTrigger>
           <TabsTrigger value="individual">Mi vista</TabsTrigger>

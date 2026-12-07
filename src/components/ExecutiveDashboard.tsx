@@ -405,13 +405,13 @@ const ExecutiveDashboard = ({ objectives, initiatives, checkIns, schedules }: Pr
               <p className="text-sm text-muted-foreground">Sin objetivos para analizar.</p>
             )}
             {data.objSummaries.map(({ obj, counts, avg, color, totalKRs }) => (
-              <div key={obj.id} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-muted/30 transition-colors">
+              <div key={obj.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 p-3 rounded-lg border border-border bg-card hover:bg-muted/30 transition-colors">
                 <div className={`w-2.5 h-10 rounded-full shrink-0 ${colorRing[color]}`} />
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-foreground truncate">{obj.title}</div>
+                <div className="flex-1 min-w-0 basis-[calc(100%-1.5rem)] sm:basis-0">
+                  <div className="text-sm font-medium text-foreground break-words sm:truncate">{obj.title}</div>
                   <div className="text-xs text-muted-foreground">{obj.area} · {obj.owner} · {totalKRs} KRs</div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end pl-5 sm:pl-0">
                   <Badge variant="outline" className="bg-success/10 text-success border-success/30 text-xs">{counts.on_track}</Badge>
                   <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30 text-xs">{counts.at_risk}</Badge>
                   <Badge variant="outline" className="bg-danger/10 text-danger border-danger/30 text-xs">{counts.critical}</Badge>
