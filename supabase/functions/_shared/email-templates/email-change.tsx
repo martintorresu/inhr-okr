@@ -8,12 +8,14 @@ import {
 
 interface EmailChangeEmailProps {
   siteName: string
+  // Current address of the account; `email` is the recipient of this message.
+  oldEmail: string
   email: string
   newEmail: string
   confirmationUrl: string
 }
 
-export const EmailChangeEmail = ({ siteName, email, newEmail, confirmationUrl }: EmailChangeEmailProps) => (
+export const EmailChangeEmail = ({ siteName, oldEmail, newEmail, confirmationUrl }: EmailChangeEmailProps) => (
   <Html lang="es" dir="ltr">
     <Head />
     <Preview>Confirmá el cambio de email en {siteName}</Preview>
@@ -22,7 +24,7 @@ export const EmailChangeEmail = ({ siteName, email, newEmail, confirmationUrl }:
         <Heading style={h1}>Confirmá el cambio de email</Heading>
         <Text style={text}>
           Solicitaste cambiar el email de tu cuenta en {siteName} desde{' '}
-          <Link href={`mailto:${email}`} style={link}>{email}</Link> a{' '}
+          <Link href={`mailto:${oldEmail}`} style={link}>{oldEmail}</Link> a{' '}
           <Link href={`mailto:${newEmail}`} style={link}>{newEmail}</Link>.
         </Text>
         <Text style={text}>Confirmá el cambio haciendo click en el botón:</Text>

@@ -3,6 +3,7 @@
 // cannot be triggered anonymously.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendOkrInviteEmail } from '../_shared/okr-invite-email.ts'
 
 interface Invitee {
   name: string
@@ -57,26 +58,23 @@ Deno.serve(async (req) => {
     }
 
     // 2. Send the invite email regardless (so re-runs still deliver credentials)
-    const { data: sendData, error: sendErr } = await supabase.functions.invoke(
-      'send-transactional-email',
+    const sendResult = await sendOkrInviteEmail(
+      supabase,
+      inv.email,
+      `okr-invite-${inv.email}`,
       {
-        body: {
-          templateName: 'okr-invite',
-          recipientEmail: inv.email,
-          idempotencyKey: `okr-invite-${inv.email}`,
-          templateData: {
-            name: inv.name,
-            appUrl,
-            email: inv.email,
-            password: inv.password,
-          },
-        },
+        name: inv.name,
+        appUrl,
+        email: inv.email,
+        password: inv.password,
       },
+      // List send: wait out a rate limit and try once more before moving on.
+      { retryRateLimit: true },
     )
 
-    entry.emailSent = !sendErr
-    if (sendErr) entry.emailError = sendErr.message
-    else entry.emailResult = sendData
+    entry.emailSent = sendResult.sent
+    if (!sendResult.sent) entry.emailError = sendResult.error
+    entry.emailResult = sendResult
 
     results.push(entry)
   }

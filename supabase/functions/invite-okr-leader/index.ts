@@ -3,6 +3,7 @@
 // password and emails the login details.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendOkrInviteEmail } from '../_shared/okr-invite-email.ts'
 
 interface Body {
   name: string
@@ -86,16 +87,11 @@ Deno.serve(async (req) => {
     }
 
     // Send the invite email with credentials.
-    const { data: sendData, error: sendErr } = await service.functions.invoke(
-      'send-transactional-email',
-      {
-        body: {
-          templateName: 'okr-invite',
-          recipientEmail: email,
-          idempotencyKey: `okr-invite-${email}-${Date.now()}`,
-          templateData: { name, appUrl, email, password },
-        },
-      },
+    const sendResult = await sendOkrInviteEmail(
+      service,
+      email,
+      `okr-invite-${email}-${Date.now()}`,
+      { name, appUrl, email, password },
     )
 
     return json({
@@ -103,9 +99,9 @@ Deno.serve(async (req) => {
       created: !createErr,
       alreadyExists,
       createError: createErr?.message ?? null,
-      emailSent: !sendErr,
-      emailError: sendErr?.message ?? null,
-      emailResult: sendData ?? null,
+      emailSent: sendResult.sent,
+      emailError: sendResult.sent ? null : sendResult.error,
+      emailResult: sendResult,
     })
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : 'Unknown error' }, 500)
